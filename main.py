@@ -16,14 +16,25 @@ LINE = (
     "then printed its low-ink warning in flawless, smug color."
 )
 
-OUTPUT_PATH = "/output/entry.txt"
+OUTPUT_PATH = os.environ.get("ENTRY_OUTPUT_PATH", "/output/entry.txt")
+
+
+def validate(text: str) -> str:
+    """Enforce the competition gate: 1-140 chars, single line, not blank."""
+    line = text.strip()
+    if not line:
+        raise ValueError("entry line must not be empty")
+    if len(line) > 140:
+        raise ValueError(f"entry line is {len(line)} chars, over the 140 cap")
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry must be a single line")
+    if line != text:
+        raise ValueError("entry line must not start or end with whitespace")
+    return line
 
 
 def main() -> None:
-    text = LINE.strip()
-    assert text, "entry line must not be empty"
-    assert len(text) <= 140, f"entry line is {len(text)} chars, over the 140 cap"
-    assert "\n" not in text, "entry must be a single line"
+    text = validate(LINE)
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
